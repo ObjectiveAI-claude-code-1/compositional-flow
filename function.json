@@ -1,0 +1,166 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "A cat photograph to evaluate for compositional flow — whether the visual structure of the image guides the viewer's eye toward the cat subject.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "The cat photograph to evaluate. The image will be assessed for how effectively its visual structure — leading lines, light placement, and natural framing — creates a compositional current that guides the viewer's eye toward the cat."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Look at the lines, edges, and structural shapes in this cat photograph — sidewalks, walls, fences, shadows, diagonals, furniture edges, staircases, any linear elements present in the scene. Where do they direct the viewer's eye? Do they converge toward the cat, or do they scatter elsewhere?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The lines and edges converge toward the cat. The geometry of the image creates clear directional paths that the eye follows naturally, arriving at the subject as though guided there by the structure of the scene."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The lines offer some guidance toward the cat, but the geometry is mixed. Some edges point toward the subject while others lead elsewhere, giving the eye partial direction without a strong singular path."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The lines and edges do not lead to the cat. The geometry is scattered or indifferent to the subject, with no clear directional path pointing toward it — the eye wanders without geometric guidance."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are evaluating the tonal structure of photographs. Focus exclusively on how light and shadow are distributed in the image — where brightness gathers, where darkness falls, and whether these tonal patterns create a directional pull toward the subject."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "In this cat photograph, does the placement of light and shadow draw the viewer's eye toward the cat?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Yes — brightness gathers around the cat. The subject is the tonal destination of the image, with light pulling the eye directly there through contrast, gradient, or a concentration of luminance that makes the cat the brightest focal point."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Somewhat — the cat receives some light, but brightness is spread across the frame without a strong tonal pull. The eye gets mild guidance from luminance but no decisive direction toward the subject."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "No — the brightest areas are elsewhere in the image, or light is distributed so evenly that it offers no guidance. The eye receives no tonal pull toward the cat, and luminance does not serve as a directional force."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Here is a cat photograph. I'd like you to examine it."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I can see the photograph. What aspect would you like me to focus on?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Look at the spatial arrangement around the cat — doorways, windows, archways, branches, furniture edges, or any environmental elements that might create a frame-within-a-frame. Does the space of the image converge on the cat, narrowing the viewer's attention inward toward the subject, or does it leave the eye free to drift outward toward the edges?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The space converges tightly on the cat. Environmental elements create a clear frame-within-a-frame or close in around the subject, narrowing attention inward — the viewer's eye is contained and focused on the cat as a focal point."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "There is some spatial structure around the cat, but the framing is loose. Elements partially border the subject without fully enclosing or converging on it — attention gathers somewhat but is not strongly contained."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The space is open and undirected. No environmental elements frame or converge on the cat — the viewer's attention dissipates outward toward the periphery with nothing to gather it inward toward the subject."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    }
+  ],
+  "description": "Evaluates whether the visual structure of a cat photograph guides the viewer's eye toward the cat. Scores three qualities — leading lines and geometric direction, light placement and tonal guidance, and natural framing and spatial convergence — to measure how effectively the composition creates a current that flows toward the subject."
+}
